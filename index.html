@@ -6,67 +6,335 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101a34">
 <title>Onze sterrenhemel | Zachte Nachten</title>
+
 <style>
-:root{--night:#101a34;--sky:#17172d;--gold:#f3d68b;--cream:#f7eedc;--muted:#c9cbd6}
+:root{
+  --night:#101a34;
+  --sky:#17172d;
+  --gold:#f3d68b;
+  --cream:#f7eedc;
+  --muted:#c9cbd6;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--night);color:var(--cream);font-family:Georgia,"Times New Roman",serif}
-main{max-width:1180px;margin:auto;padding:clamp(24px,5vw,64px) 20px 56px}
-.hero{text-align:center;padding:18px 10px 34px}
-.kicker{font:600 12px/1.4 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-h1{font-size:clamp(36px,6vw,68px);line-height:1.04;font-weight:500;margin:16px 0;color:var(--gold)}
-.intro{font:400 clamp(16px,2vw,20px)/1.65 Arial,sans-serif;color:var(--cream);max-width:740px;margin:0 auto}
-.stat{margin:28px auto 22px;display:flex;justify-content:center;align-items:baseline;gap:12px;flex-wrap:wrap}
-.stat strong{font:700 clamp(34px,5vw,54px)/1 Arial,sans-serif;color:var(--gold)}
-.stat span{font:16px Arial,sans-serif;color:var(--muted)}
-.sky-wrap{position:relative;background:radial-gradient(ellipse at 50% 45%,#25203d 0%,#17172d 58%,#11182e 100%);border:1px solid rgba(243,214,139,.18);border-radius:22px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.24)}
-#starCanvas{display:block;width:100%;height:min(68vh,650px);min-height:390px;touch-action:pan-y;cursor:crosshair}
-.hint{position:absolute;bottom:14px;left:12px;right:12px;text-align:center;pointer-events:none;font:13px Arial,sans-serif;color:#c9c5d2;text-shadow:0 1px 5px #090d1b}
-.story-card{display:none;position:relative;max-width:650px;margin:22px auto 0;padding:28px 28px 24px;background:#f5ecd9;color:#18213a;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.22);animation:rise .35s ease both}
+body{
+  margin:0;
+  background:var(--night);
+  color:var(--cream);
+  font-family:Georgia,"Times New Roman",serif;
+}
+main{
+  max-width:1180px;
+  margin:auto;
+  padding:clamp(24px,5vw,64px) 20px 56px;
+}
+.hero{
+  text-align:center;
+  padding:18px 10px 34px;
+}
+.kicker{
+  font:600 12px/1.4 Arial,sans-serif;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+h1{
+  font-size:clamp(36px,6vw,68px);
+  line-height:1.04;
+  font-weight:500;
+  margin:16px 0;
+  color:var(--gold);
+}
+.intro{
+  font:400 clamp(16px,2vw,20px)/1.65 Arial,sans-serif;
+  color:var(--cream);
+  max-width:740px;
+  margin:0 auto;
+}
+.stat{
+  margin:28px auto 22px;
+  display:flex;
+  justify-content:center;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.stat strong{
+  font:700 clamp(34px,5vw,54px)/1 Arial,sans-serif;
+  color:var(--gold);
+}
+.stat span{
+  font:16px Arial,sans-serif;
+  color:var(--muted);
+}
+.sky-wrap{
+  position:relative;
+  background:radial-gradient(
+    ellipse at 50% 45%,
+    #25203d 0%,
+    #17172d 58%,
+    #11182e 100%
+  );
+  border:1px solid rgba(243,214,139,.18);
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 20px 70px rgba(0,0,0,.24);
+}
+#starCanvas{
+  display:block;
+  width:100%;
+  height:min(68vh,650px);
+  min-height:390px;
+  touch-action:pan-y;
+  cursor:crosshair;
+}
+.hint{
+  position:absolute;
+  bottom:14px;
+  left:12px;
+  right:12px;
+  text-align:center;
+  pointer-events:none;
+  font:13px Arial,sans-serif;
+  color:#c9c5d2;
+  text-shadow:0 1px 5px #090d1b;
+  z-index:1;
+}
+.story-card{
+  display:none;
+  position:relative;
+  max-width:650px;
+  margin:22px auto 0;
+  padding:28px 28px 24px;
+  background:#f5ecd9;
+  color:#18213a;
+  border-radius:18px;
+  box-shadow:0 14px 40px rgba(0,0,0,.22);
+  animation:rise .35s ease both;
+}
 .story-card.show{display:block}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.story-star{font-size:25px;color:#b68c3c}
-.story-quote{font:600 clamp(19px,2.5vw,25px)/1.48 Arial,sans-serif;margin:12px 0 16px}
-.story-by{font:14px Arial,sans-serif;color:#586078}
-.close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#29324b;font-size:24px;cursor:pointer}
-.more{text-align:center;padding:48px 12px 8px}
-.more h2{font-size:clamp(26px,4vw,38px);font-weight:500;color:var(--gold);margin:0 0 14px}
-.more p{font:16px/1.7 Arial,sans-serif;color:var(--muted);max-width:650px;margin:0 auto 22px}
-.cta{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:14px 24px;color:#17172d;background:var(--gold);font:700 14px Arial,sans-serif;text-decoration:none;transition:transform .2s,background .2s}
-.cta:hover{transform:translateY(-2px);background:#ffe8a9}
-.footer{text-align:center;margin-top:44px;font:12px/1.6 Arial,sans-serif;color:#aeb3c4}
-@media(max-width:600px){main{padding:28px 12px 42px}.sky-wrap{border-radius:14px}#starCanvas{height:58vh;min-height:360px}.story-card{padding:24px 20px}.hint{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@keyframes rise{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.story-star{
+  font-size:25px;
+  color:#b68c3c;
+}
+.story-quote{
+  font:600 clamp(19px,2.5vw,25px)/1.48 Arial,sans-serif;
+  margin:12px 0 16px;
+  overflow-wrap:anywhere;
+}
+.story-by{
+  font:14px Arial,sans-serif;
+  color:#586078;
+}
+.close{
+  position:absolute;
+  right:14px;
+  top:12px;
+  border:0;
+  background:transparent;
+  color:#29324b;
+  font-size:24px;
+  cursor:pointer;
+}
+.more{
+  text-align:center;
+  padding:48px 12px 8px;
+}
+.more h2{
+  font-size:clamp(26px,4vw,38px);
+  font-weight:500;
+  color:var(--gold);
+  margin:0 0 14px;
+}
+.more p{
+  font:16px/1.7 Arial,sans-serif;
+  color:var(--muted);
+  max-width:650px;
+  margin:0 auto 22px;
+}
+.cta{
+  display:inline-block;
+  border:1px solid var(--gold);
+  border-radius:999px;
+  padding:14px 24px;
+  color:#17172d;
+  background:var(--gold);
+  font:700 14px Arial,sans-serif;
+  text-decoration:none;
+  transition:transform .2s,background .2s;
+}
+.cta:hover{
+  transform:translateY(-2px);
+  background:#ffe8a9;
+}
+.footer{
+  text-align:center;
+  margin-top:44px;
+  font:12px/1.6 Arial,sans-serif;
+  color:#aeb3c4;
+}
+
+/* Compacte mobiele versie */
+@media(max-width:600px){
+  main{
+    padding:15px 10px 28px;
+  }
+  .hero{
+    padding:8px 5px 18px;
+  }
+  .kicker{
+    font-size:10px;
+    letter-spacing:.16em;
+  }
+  h1{
+    font-size:36px;
+    margin:10px 0;
+  }
+  .intro{
+    font-size:14px;
+    line-height:1.5;
+    max-width:390px;
+  }
+  .stat{
+    margin:15px auto 14px;
+    gap:6px;
+  }
+  .stat strong{
+    font-size:34px;
+  }
+  .stat span{
+    font-size:12px;
+    max-width:220px;
+    line-height:1.4;
+  }
+  .sky-wrap{
+    border-radius:14px;
+  }
+  #starCanvas{
+    height:340px;
+    min-height:300px;
+    max-height:360px;
+  }
+  .hint{
+    bottom:10px;
+    font-size:11px;
+  }
+
+  /* Review verschijnt boven op de sterrenhemel */
+  .story-card{
+    position:absolute;
+    z-index:3;
+    left:10px;
+    right:10px;
+    bottom:36px;
+    width:auto;
+    max-width:none;
+    max-height:65%;
+    overflow-y:auto;
+    margin:0;
+    padding:20px 18px 18px;
+    border-radius:15px;
+    box-shadow:0 8px 35px rgba(0,0,0,.5);
+  }
+  .story-star{
+    font-size:21px;
+  }
+  .story-quote{
+    font-size:17px;
+    line-height:1.45;
+    margin:8px 0 12px;
+  }
+  .story-by{
+    font-size:12px;
+  }
+  .more{
+    padding:27px 8px 4px;
+  }
+  .more h2{
+    font-size:25px;
+    margin-bottom:10px;
+  }
+  .more p{
+    font-size:14px;
+    line-height:1.55;
+    margin-bottom:17px;
+  }
+  .cta{
+    padding:13px 22px;
+  }
+  .footer{
+    margin-top:26px;
+    font-size:11px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+}
 </style>
 </head>
+
 <body>
 <main>
+
   <header class="hero">
     <div class="kicker">Een ode aan 10.000 verkochte exemplaren</div>
     <h1>Onze sterrenhemel</h1>
-    <p class="intro">Achter ieder boek schuilt een gezin, een herkenning, een vraag of een klein moment van rust. Samen vormen jullie verhalen een hemel die blijft groeien.</p>
-    <div class="stat"><strong>10.000</strong><span>exemplaren van <em>Zachte Nachten</em> vonden hun weg naar gezinnen</span></div>
+    <p class="intro">
+      Achter ieder boek schuilt een gezin, een herkenning, een vraag
+      of een klein moment van rust. Samen vormen jullie verhalen een
+      hemel die blijft groeien.
+    </p>
+    <div class="stat">
+      <strong>10.000</strong>
+      <span>exemplaren van <em>Zachte Nachten</em> vonden hun weg naar gezinnen</span>
+    </div>
   </header>
 
-  <section class="sky-wrap" aria-label="Interactieve sterrenhemel. Selecteer een ster om in te zoomen.">
-    <canvas id="starCanvas" aria-label="Sterrenhemel met 10.000 sterren"></canvas>
-    <div class="hint">Tik of klik op een ster om dichterbij te komen · Sleep om de hemel te verkennen</div>
-  </section>
+  <section class="sky-wrap" aria-label="Interactieve sterrenhemel">
 
-  <section id="storyCard" class="story-card" aria-live="polite">
-    <button class="close" id="closeStory" aria-label="Sluit verhaal">×</button>
-    <div class="story-star">✦</div>
-    <div id="storyQuote" class="story-quote"></div>
-    <div id="storyBy" class="story-by"></div>
+    <canvas id="starCanvas"
+      aria-label="Sterrenhemel met 10.000 sterren">
+    </canvas>
+
+    <div class="hint">
+      Tik of klik op een ster om dichterbij te komen · Sleep om de hemel te verkennen
+    </div>
+
+    <section id="storyCard" class="story-card" aria-live="polite">
+      <button class="close" id="closeStory" aria-label="Sluit verhaal">×</button>
+      <div class="story-star">✦</div>
+      <div id="storyQuote" class="story-quote"></div>
+      <div id="storyBy" class="story-by"></div>
+    </section>
+
   </section>
 
   <section class="more">
     <h2>Jouw verhaal verdient ook een ster</h2>
-    <p>Wat heeft <em>Zachte Nachten</em> voor jou betekend? Deel een ervaring, een inzicht of een zin die je is bijgebleven.</p>
-    <a class="cta" id="submitStory" href="https://tally.so/r/2j4Oje" target="_blank" rel="noopener">Voeg jouw ster toe</a>
+    <p>
+      Wat heeft <em>Zachte Nachten</em> voor jou betekend?
+      Deel een ervaring, een inzicht of een zin die je is bijgebleven.
+    </p>
+    <a class="cta" id="submitStory"
+      href="https://tally.so/r/2j4Oje"
+      target="_blank" rel="noopener">
+      Voeg jouw ster toe
+    </a>
   </section>
 
-  <footer class="footer">Met liefde, Hanne &amp; Anouk · <em>Zachte Nachten</em><br>Een ster kan een verhaal dragen. Een hemel ontstaat samen.</footer>
+  <footer class="footer">
+    Met liefde, Hanne &amp; Anouk · <em>Zachte Nachten</em><br>
+    Een ster kan een verhaal dragen. Een hemel ontstaat samen.
+  </footer>
+
 </main>
 
 <script>
@@ -80,14 +348,17 @@ let STORIES = [];
 document.getElementById("submitStory").href = TALLY_FORM_URL;
 
 const canvas = document.getElementById("starCanvas");
-const ctx = canvas.getContext("2d", { alpha: false });
+const ctx = canvas.getContext("2d", {alpha:false});
 const card = document.getElementById("storyCard");
 const quoteEl = document.getElementById("storyQuote");
 const byEl = document.getElementById("storyBy");
 const closeBtn = document.getElementById("closeStory");
 
-let w=0,h=0,dpr=1,stars=[],selected=null,zoom=1,targetZoom=1,panX=0,panY=0,targetPanX=0,targetPanY=0;
-let dragging=false,moved=false,lastX=0,lastY=0,pointerStartX=0,pointerStartY=0;
+let w=0,h=0,dpr=1,stars=[],selected=null;
+let zoom=1,targetZoom=1;
+let panX=0,panY=0,targetPanX=0,targetPanY=0;
+let dragging=false,moved=false,lastX=0,lastY=0;
+let pointerStartX=0,pointerStartY=0;
 let raf=0;
 
 function randFactory(seed){
@@ -123,12 +394,11 @@ function createStars(){
     special:false
   }));
 
-  // Reviewsterren: iets groter en helderder dan gewone sterren.
   for(let i=0;i<STORIES.length && i<STAR_COUNT;i++){
     const s=stars[i];
 
-    s.x=.12+((i*0.61803398875)%0.76);
-    s.y=.14+((i*0.38196601125)%0.72);
+    s.x=.12+((i*.61803398875)% .76);
+    s.y=.14+((i*.38196601125)% .72);
     s.size=3.8;
     s.alpha=1;
     s.story=i;
@@ -149,7 +419,9 @@ function draw(t=0){
 
   ctx.clearRect(0,0,w,h);
 
-  const bg=ctx.createRadialGradient(w*.5,h*.46,10,w*.5,h*.5,Math.max(w,h)*.78);
+  const bg=ctx.createRadialGradient(
+    w*.5,h*.46,10,w*.5,h*.5,Math.max(w,h)*.78
+  );
   bg.addColorStop(0,"#25203d");
   bg.addColorStop(.58,"#19182f");
   bg.addColorStop(1,"#10182d");
@@ -157,7 +429,7 @@ function draw(t=0){
   ctx.fillStyle=bg;
   ctx.fillRect(0,0,w,h);
 
-  // Gewone sterren: warm, zacht goud.
+  // Gewone gouden sterren
   for(let i=0;i<stars.length;i++){
     const s=stars[i];
     if(s.special)continue;
@@ -170,11 +442,15 @@ function draw(t=0){
 
     ctx.beginPath();
     ctx.fillStyle=`rgba(243,214,139,${a})`;
-    ctx.arc(p.x,p.y,Math.max(.35,s.size*Math.min(zoom,1.8)),0,Math.PI*2);
+    ctx.arc(
+      p.x,p.y,
+      Math.max(.35,s.size*Math.min(zoom,1.8)),
+      0,Math.PI*2
+    );
     ctx.fill();
   }
 
-  // Reviewsterren: goudkleurig, subtiel groter en schitterend.
+  // Schitterende reviewsterren
   for(let i=0;i<stars.length;i++){
     const s=stars[i];
     if(!s.special)continue;
@@ -185,8 +461,9 @@ function draw(t=0){
     const pulse=.9+.1*Math.sin(t*.002+s.phase);
     const radius=s.size*zoom*.72*pulse;
 
-    // Kleine zachte gouden gloed.
-    const halo=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,19*zoom);
+    const halo=ctx.createRadialGradient(
+      p.x,p.y,0,p.x,p.y,19*zoom
+    );
     halo.addColorStop(0,"rgba(255,235,180,.38)");
     halo.addColorStop(.4,"rgba(255,218,135,.16)");
     halo.addColorStop(1,"rgba(255,210,120,0)");
@@ -196,7 +473,6 @@ function draw(t=0){
     ctx.arc(p.x,p.y,19*zoom,0,Math.PI*2);
     ctx.fill();
 
-    // Heldere gouden kern.
     ctx.beginPath();
     ctx.fillStyle="#fff0c5";
     ctx.shadowColor="#f3d68b";
@@ -205,7 +481,6 @@ function draw(t=0){
     ctx.fill();
     ctx.shadowBlur=0;
 
-    // Fijne vierpuntige schittering.
     ctx.beginPath();
     ctx.strokeStyle=`rgba(255,226,160,${.9*pulse})`;
     ctx.lineWidth=1.5*zoom;
@@ -216,7 +491,6 @@ function draw(t=0){
     ctx.lineTo(p.x,p.y+8*zoom);
     ctx.stroke();
 
-    // Kleine diagonale lichtstralen.
     ctx.beginPath();
     ctx.strokeStyle=`rgba(255,239,195,${.7*pulse})`;
     ctx.lineWidth=1*zoom;
@@ -248,7 +522,10 @@ function animate(t){
 
   draw(t);
 
-  if(zoom!==targetZoom || !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  if(
+    zoom!==targetZoom ||
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ){
     raf=requestAnimationFrame(animate);
   }
 }
@@ -277,7 +554,6 @@ function hitTest(x,y){
       bestD=d;
     }
   }
-
   return best;
 }
 
@@ -298,9 +574,13 @@ function openStory(s){
 
   card.classList.add("show");
 
-  setTimeout(()=>{
-    card.scrollIntoView({behavior:"smooth",block:"nearest"});
-  },80);
+  // Op desktop blijft het verhaal onder de sterrenhemel.
+  // Op mobiel verschijnt het als kaartje op de sterrenhemel.
+  if(!window.matchMedia("(max-width: 600px)").matches){
+    setTimeout(()=>{
+      card.scrollIntoView({behavior:"smooth",block:"nearest"});
+    },80);
+  }
 
   startAnimation();
 }
@@ -334,7 +614,10 @@ canvas.addEventListener("pointermove",e=>{
 
   const p=getPos(e);
 
-  if(Math.hypot(e.clientX-pointerStartX,e.clientY-pointerStartY)>5){
+  if(Math.hypot(
+    e.clientX-pointerStartX,
+    e.clientY-pointerStartY
+  )>5){
     moved=true;
   }
 
@@ -365,7 +648,10 @@ canvas.addEventListener("pointercancel",()=>{
 
 canvas.addEventListener("wheel",e=>{
   e.preventDefault();
-  targetZoom=Math.max(1,Math.min(3.5,targetZoom+(e.deltaY<0?.15:-.15)));
+  targetZoom=Math.max(
+    1,
+    Math.min(3.5,targetZoom+(e.deltaY<0?.15:-.15))
+  );
   startAnimation();
 },{passive:false});
 
