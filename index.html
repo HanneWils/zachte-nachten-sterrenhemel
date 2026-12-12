@@ -123,13 +123,13 @@ function createStars(){
     special:false
   }));
 
-  // Verhalen krijgen grotere, heldere en goudkleurige sterren.
+  // Reviewsterren zijn nu ongeveer 10 keer zo groot als gewone sterren.
   for(let i=0;i<STORIES.length && i<STAR_COUNT;i++){
     const s=stars[i];
 
     s.x=.12+((i*0.61803398875)%0.76);
     s.y=.14+((i*0.38196601125)%0.72);
-    s.size=5.5;
+    s.size=28;
     s.alpha=1;
     s.story=i;
     s.special=true;
@@ -174,63 +174,64 @@ function draw(t=0){
     ctx.fill();
   }
 
-  // Daarna de reviewsterren, zodat ze altijd boven de achtergrond uitsteken.
+  // Daarna de reviewsterren, altijd bovenop de achtergrondsterren.
   for(let i=0;i<stars.length;i++){
     const s=stars[i];
     if(!s.special)continue;
 
     const p=transformPoint(s);
-    if(p.x<-40||p.x>w+40||p.y<-40||p.y>h+40)continue;
+    if(p.x<-90||p.x>w+90||p.y<-90||p.y>h+90)continue;
 
-    const pulse=.88+.12*Math.sin(t*.002+s.phase);
+    const pulse=.92+.08*Math.sin(t*.002+s.phase);
     const radius=s.size*zoom*.72*pulse;
 
-    // Grote zachte gouden lichtkrans.
-    const halo=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,32*zoom);
-    halo.addColorStop(0,"rgba(255,239,190,.55)");
-    halo.addColorStop(.25,"rgba(255,218,135,.24)");
+    // Grote, opvallende gouden lichtkrans.
+    const halo=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,70*zoom);
+    halo.addColorStop(0,"rgba(255,245,210,.85)");
+    halo.addColorStop(.2,"rgba(255,222,145,.48)");
+    halo.addColorStop(.55,"rgba(255,210,120,.18)");
     halo.addColorStop(1,"rgba(255,210,120,0)");
 
     ctx.fillStyle=halo;
     ctx.beginPath();
-    ctx.arc(p.x,p.y,32*zoom,0,Math.PI*2);
+    ctx.arc(p.x,p.y,70*zoom,0,Math.PI*2);
     ctx.fill();
 
-    // Extra buitenste schittering.
+    // Duidelijke buitenste gouden ring.
     ctx.beginPath();
-    ctx.strokeStyle=`rgba(255,222,151,${.7*pulse})`;
-    ctx.lineWidth=1.5;
-    ctx.arc(p.x,p.y,12*zoom,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(255,222,151,${.9*pulse})`;
+    ctx.lineWidth=2.5*zoom;
+    ctx.arc(p.x,p.y,28*zoom,0,Math.PI*2);
     ctx.stroke();
 
-    // Heldere kern van de ster.
+    // Grote, heldere witte en gouden kern.
     ctx.beginPath();
-    ctx.fillStyle="#fff4d4";
+    ctx.fillStyle="#fff8e7";
     ctx.shadowColor="#ffd77f";
-    ctx.shadowBlur=25*zoom;
-    ctx.arc(p.x,p.y,radius+1.5,0,Math.PI*2);
+    ctx.shadowBlur=35*zoom;
+    ctx.arc(p.x,p.y,radius+2,0,Math.PI*2);
     ctx.fill();
     ctx.shadowBlur=0;
 
-    // Vierpuntige stervorm.
+    // Vier grote lichtstralen.
     ctx.beginPath();
     ctx.strokeStyle="#ffe4a3";
-    ctx.lineWidth=2;
+    ctx.lineWidth=3*zoom;
     ctx.lineCap="round";
-    ctx.moveTo(p.x-11*zoom,p.y);
-    ctx.lineTo(p.x+11*zoom,p.y);
-    ctx.moveTo(p.x,p.y-11*zoom);
-    ctx.lineTo(p.x,p.y+11*zoom);
+    ctx.moveTo(p.x-28*zoom,p.y);
+    ctx.lineTo(p.x+28*zoom,p.y);
+    ctx.moveTo(p.x,p.y-28*zoom);
+    ctx.lineTo(p.x,p.y+28*zoom);
     ctx.stroke();
 
-    // Kleine diagonale lichtstralen.
+    // Diagonale lichtstralen.
     ctx.beginPath();
-    ctx.strokeStyle="rgba(255,239,190,.8)";
-    ctx.lineWidth=1;
-    ctx.moveTo(p.x-5*zoom,p.y-5*zoom);
-    ctx.lineTo(p.x+5*zoom,p.y+5*zoom);
-    ctx.moveTo(p.x+5*zoom,p.y-5*zoom);
-    ctx.lineTo(p.x-5*zoom,p.y+5*zoom);
+    ctx.strokeStyle="rgba(255,239,190,.95)";
+    ctx.lineWidth=1.8*zoom;
+    ctx.moveTo(p.x-12*zoom,p.y-12*zoom);
+    ctx.lineTo(p.x+12*zoom,p.y+12*zoom);
+    ctx.moveTo(p.x+12*zoom,p.y-12*zoom);
+    ctx.lineTo(p.x-12*zoom,p.y+12*zoom);
     ctx.stroke();
   }
 
@@ -239,7 +240,7 @@ function draw(t=0){
     ctx.beginPath();
     ctx.strokeStyle="rgba(255,245,210,.95)";
     ctx.lineWidth=2;
-    ctx.arc(p.x,p.y,23*zoom+Math.sin(t*.004)*3,0,Math.PI*2);
+    ctx.arc(p.x,p.y,45*zoom+Math.sin(t*.004)*4,0,Math.PI*2);
     ctx.stroke();
   }
 }
@@ -279,7 +280,7 @@ function hitTest(x,y){
     const p=transformPoint(s);
     const d=Math.hypot(p.x-x,p.y-y);
 
-    if(d<Math.max(22,16*zoom)&&d<bestD){
+    if(d<Math.max(30,28*zoom)&&d<bestD){
       best=s;
       bestD=d;
     }
