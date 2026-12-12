@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="nl">
 <head>
@@ -62,28 +63,25 @@ h1{font-size:clamp(36px,6vw,68px);line-height:1.04;font-weight:500;margin:16px 0
   <section class="more">
     <h2>Jouw verhaal verdient ook een ster</h2>
     <p>Wat heeft <em>Zachte Nachten</em> voor jou betekend? Deel een ervaring, een inzicht of een zin die je is bijgebleven.</p>
-    <a class="cta" id="submitStory" href="https://tally.so/r/VERVANG-DIT" target="_blank" rel="noopener">Voeg jouw ster toe</a>
+    <a class="cta" id="submitStory" href="https://tally.so/r/2j4Oje" target="_blank" rel="noopener">Voeg jouw ster toe</a>
   </section>
+
   <footer class="footer">Met liefde, Hanne &amp; Anouk · <em>Zachte Nachten</em><br>Een ster kan een verhaal dragen. Een hemel ontstaat samen.</footer>
 </main>
+
 <script>
-/* =========================================================
-   ZACHTE NACHTEN — INSTELLINGEN
-   1) Vervang TALLY_FORM_URL door de deel-URL van jullie formulier.
-   2) Vervang de voorbeeldverhalen hieronder door echte, goedgekeurde
-      inzendingen. Publiceer nooit een verhaal zonder toestemming.
-   3) Het aantal sterren staat op 10.000.
-   ========================================================= */
+/* =====================================================
+   ZACHTE NACHTEN - STERRENHEMEL
+   Verhalen worden automatisch opgehaald uit Google Sheets.
+   ===================================================== */
+
 const STAR_COUNT = 10000;
+
+const STORIES_URL = "https://script.google.com/macros/s/AKfycbwexssN9QcG16_n-Dztsc8mzWcFGLSntINuiFeTV5jbWMynoovv9rU5puqacgv9T50JLg/exec";
+
 const TALLY_FORM_URL = "https://tally.so/r/2j4Oje";
 
-/* DEMO-INHOUD: vervang deze drie voorbeelden vóór publicatie.
-   Voeg nieuwe objecten toe met quote en by. */
-const STORIES = [
-  { quote: "VOORBEELD — vervang dit door een echte, goedgekeurde quote van een ouder.", by: "Een mama" },
-  { quote: "VOORBEELD — voeg hier een tweede echt lezersverhaal toe.", by: "Een ouder" },
-  { quote: "VOORBEELD — voeg hier een derde echt lezersverhaal toe.", by: "Een gezin" }
-];
+let STORIES = [];
 
 document.getElementById("submitStory").href = TALLY_FORM_URL;
 
@@ -94,126 +92,300 @@ const quoteEl = document.getElementById("storyQuote");
 const byEl = document.getElementById("storyBy");
 const closeBtn = document.getElementById("closeStory");
 
-let w=0,h=0,dpr=1, stars=[], selected=null, zoom=1, targetZoom=1, panX=0, panY=0, targetPanX=0, targetPanY=0;
-let dragging=false, moved=false, lastX=0,lastY=0, pointerStartX=0,pointerStartY=0;
+let w=0,h=0,dpr=1,stars=[],selected=null,zoom=1,targetZoom=1,panX=0,panY=0,targetPanX=0,targetPanY=0;
+let dragging=false,moved=false,lastX=0,lastY=0,pointerStartX=0,pointerStartY=0;
 let raf=0;
 
-function randFactory(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function randFactory(seed){
+  let s=seed>>>0;
+  return ()=>{
+    s=(s*1664525+1013904223)>>>0;
+    return s/4294967296;
+  };
+}
+
 function resize(){
-  const rect=canvas.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2);
-  w=rect.width; h=rect.height; canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  const rect=canvas.getBoundingClientRect();
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  w=rect.width;
+  h=rect.height;
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   draw();
 }
+
 function createStars(){
   const r=randFactory(10000);
+
   stars=Array.from({length:STAR_COUNT},(_,i)=>({
-    x:r(), y:r(), size:.45+r()*1.45, alpha:.28+r()*.68,
-    phase:r()*Math.PI*2, speed:.3+r()*1.2,
-    story: i<STORIES.length ? i : -1,
-    // A handful of story stars are brighter and slightly larger.
-    special: i<STORIES.length
+    x:r(),
+    y:r(),
+    size:.45+r()*1.45,
+    alpha:.28+r()*.68,
+    phase:r()*Math.PI*2,
+    speed:.3+r()*1.2,
+    story:-1,
+    special:false
   }));
-  // Distribute story-bearing stars throughout the field rather than clustering them.
-  for(let i=0;i<STORIES.length;i++){
-    const s=stars[i]; s.x=.12+((i*0.61803398875)%0.76); s.y=.14+((i*0.38196601125)%0.72);
-    s.size=2.1; s.alpha=1;
+
+  // Alleen sterren met een echt verhaal worden speciaal en aanklikbaar.
+  for(let i=0;i<STORIES.length && i<STAR_COUNT;i++){
+    const s=stars[i];
+
+    s.x=.12+((i*0.61803398875)%0.76);
+    s.y=.14+((i*0.38196601125)%0.72);
+    s.size=2.1;
+    s.alpha=1;
+    s.story=i;
+    s.special=true;
   }
 }
+
 function transformPoint(s){
   const cx=w/2,cy=h/2;
-  return {x:cx+(s.x*w-cx)*zoom+panX,y:cy+(s.y*h-cy)*zoom+panY};
+  return {
+    x:cx+(s.x*w-cx)*zoom+panX,
+    y:cy+(s.y*h-cy)*zoom+panY
+  };
 }
+
 function draw(t=0){
   if(!w||!h)return;
+
   ctx.clearRect(0,0,w,h);
+
   const bg=ctx.createRadialGradient(w*.5,h*.46,10,w*.5,h*.5,Math.max(w,h)*.78);
-  bg.addColorStop(0,"#25203d");bg.addColorStop(.58,"#19182f");bg.addColorStop(1,"#10182d");
-  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  bg.addColorStop(0,"#25203d");
+  bg.addColorStop(.58,"#19182f");
+  bg.addColorStop(1,"#10182d");
+
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,w,h);
+
   for(let i=0;i<stars.length;i++){
-    const s=stars[i],p=transformPoint(s);
+    const s=stars[i];
+    const p=transformPoint(s);
+
     if(p.x<-8||p.x>w+8||p.y<-8||p.y>h+8)continue;
+
     const twinkle=.78+.22*Math.sin(t*.001*s.speed+s.phase);
     const a=s.alpha*twinkle;
+
     if(s.special){
-      ctx.beginPath();ctx.fillStyle=`rgba(255,222,145,${a})`;
-      ctx.shadowColor="rgba(255,210,120,.95)";ctx.shadowBlur=12;
-      ctx.arc(p.x,p.y,Math.max(2.5,s.size*zoom*.72),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-      ctx.beginPath();ctx.strokeStyle=`rgba(255,231,176,${a*.8})`;ctx.lineWidth=1;
-      ctx.moveTo(p.x-5,p.y);ctx.lineTo(p.x+5,p.y);ctx.moveTo(p.x,p.y-5);ctx.lineTo(p.x,p.y+5);ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(255,222,145,${a})`;
+      ctx.shadowColor="rgba(255,210,120,.95)";
+      ctx.shadowBlur=12;
+      ctx.arc(p.x,p.y,Math.max(2.5,s.size*zoom*.72),0,Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur=0;
+
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(255,231,176,${a*.8})`;
+      ctx.lineWidth=1;
+      ctx.moveTo(p.x-5,p.y);
+      ctx.lineTo(p.x+5,p.y);
+      ctx.moveTo(p.x,p.y-5);
+      ctx.lineTo(p.x,p.y+5);
+      ctx.stroke();
     }else{
-      ctx.beginPath();ctx.fillStyle=`rgba(248,220,151,${a})`;
-      ctx.arc(p.x,p.y,Math.max(.35,s.size*Math.min(zoom,1.8)),0,Math.PI*2);ctx.fill();
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(248,220,151,${a})`;
+      ctx.arc(p.x,p.y,Math.max(.35,s.size*Math.min(zoom,1.8)),0,Math.PI*2);
+      ctx.fill();
     }
   }
+
   if(selected){
     const p=transformPoint(selected);
-    ctx.beginPath();ctx.strokeStyle="rgba(255,232,177,.9)";ctx.lineWidth=1.2;
-    ctx.arc(p.x,p.y,14+Math.sin(t*.004)*2,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle="rgba(255,232,177,.9)";
+    ctx.lineWidth=1.2;
+    ctx.arc(p.x,p.y,14+Math.sin(t*.004)*2,0,Math.PI*2);
+    ctx.stroke();
   }
 }
+
 function animate(t){
   zoom+=(targetZoom-zoom)*.085;
-  panX+=(targetPanX-panX)*.085; panY+=(targetPanY-panY)*.085;
+  panX+=(targetPanX-panX)*.085;
+  panY+=(targetPanY-panY)*.085;
+
   if(Math.abs(targetZoom-zoom)<.001)zoom=targetZoom;
   if(Math.abs(targetPanX-panX)<.15)panX=targetPanX;
   if(Math.abs(targetPanY-panY)<.15)panY=targetPanY;
+
   draw(t);
-  if(zoom!==targetZoom || !window.matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(animate);
+
+  if(zoom!==targetZoom || !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    raf=requestAnimationFrame(animate);
+  }
 }
-function startAnimation(){cancelAnimationFrame(raf);raf=requestAnimationFrame(animate);}
-function getPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+
+function startAnimation(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(animate);
+}
+
+function getPos(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
 function hitTest(x,y){
   let best=null,bestD=Infinity;
+
   for(const s of stars){
-    const p=transformPoint(s),d=Math.hypot(p.x-x,p.y-y);
-    if(d<Math.max(15,12*zoom)&&d<bestD){best=s;bestD=d;}
+    // Decoratieve sterren zijn niet aanklikbaar.
+    if(s.story<0)continue;
+
+    const p=transformPoint(s);
+    const d=Math.hypot(p.x-x,p.y-y);
+
+    if(d<Math.max(15,12*zoom)&&d<bestD){
+      best=s;
+      bestD=d;
+    }
   }
-  // If the user taps an unassigned star, choose the nearest story star only when very close.
+
   return best;
 }
+
 function openStory(s){
-  selected=s; targetZoom=2.6;
+  if(!s || s.story<0)return;
+
+  selected=s;
+  targetZoom=2.6;
   targetPanX=-(s.x*w-w/2)*(targetZoom-1);
   targetPanY=-(s.y*h-h/2)*(targetZoom-1);
+
   const story=STORIES[s.story];
+
   if(story){
     quoteEl.textContent="“"+story.quote+"”";
     byEl.textContent=story.by||"Een lezer van Zachte Nachten";
-  } else {
-    quoteEl.textContent="Achter deze ster schuilt een verhaal dat nog niet met ons gedeeld is. Misschien is het jouw verhaal?";
-    byEl.textContent="Deel jouw ervaring via ‘Voeg jouw ster toe’ onder de sterrenhemel.";
   }
+
   card.classList.add("show");
-  setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"nearest"}),80);
+
+  setTimeout(()=>{
+    card.scrollIntoView({behavior:"smooth",block:"nearest"});
+  },80);
+
   startAnimation();
 }
+
 function closeStory(){
-  card.classList.remove("show");selected=null;targetZoom=1;targetPanX=0;targetPanY=0;startAnimation();
+  card.classList.remove("show");
+  selected=null;
+  targetZoom=1;
+  targetPanX=0;
+  targetPanY=0;
+  startAnimation();
 }
+
 closeBtn.addEventListener("click",closeStory);
+
 canvas.addEventListener("pointerdown",e=>{
-  dragging=true;moved=false;pointerStartX=e.clientX;pointerStartY=e.clientY;
-  const p=getPos(e);lastX=p.x;lastY=p.y;canvas.setPointerCapture(e.pointerId);
+  dragging=true;
+  moved=false;
+  pointerStartX=e.clientX;
+  pointerStartY=e.clientY;
+
+  const p=getPos(e);
+  lastX=p.x;
+  lastY=p.y;
+
+  canvas.setPointerCapture(e.pointerId);
 });
+
 canvas.addEventListener("pointermove",e=>{
-  if(!dragging)return;const p=getPos(e);
-  if(Math.hypot(e.clientX-pointerStartX,e.clientY-pointerStartY)>5)moved=true;
-  if(moved){panX+=p.x-lastX;panY+=p.y-lastY;lastX=p.x;lastY=p.y;draw();}
+  if(!dragging)return;
+
+  const p=getPos(e);
+
+  if(Math.hypot(e.clientX-pointerStartX,e.clientY-pointerStartY)>5){
+    moved=true;
+  }
+
+  if(moved){
+    panX+=p.x-lastX;
+    panY+=p.y-lastY;
+    lastX=p.x;
+    lastY=p.y;
+    draw();
+  }
 });
+
 canvas.addEventListener("pointerup",e=>{
-  if(!dragging)return;dragging=false;
-  if(!moved){const p=getPos(e),s=hitTest(p.x,p.y);if(s)openStory(s);}
+  if(!dragging)return;
+
+  dragging=false;
+
+  if(!moved){
+    const p=getPos(e);
+    const s=hitTest(p.x,p.y);
+
+    if(s)openStory(s);
+  }
 });
-canvas.addEventListener("pointercancel",()=>{dragging=false;});
+
+canvas.addEventListener("pointercancel",()=>{
+  dragging=false;
+});
+
 canvas.addEventListener("wheel",e=>{
-  e.preventDefault();targetZoom=Math.max(1,Math.min(3.5,targetZoom+(e.deltaY<0?.15:-.15)));startAnimation();
+  e.preventDefault();
+
+  targetZoom=Math.max(
+    1,
+    Math.min(3.5,targetZoom+(e.deltaY<0?.15:-.15))
+  );
+
+  startAnimation();
 },{passive:false});
 
+/* Verhalen automatisch ophalen via Google Apps Script. */
+function loadStories(){
+  const script=document.createElement("script");
+
+  script.src=STORIES_URL+"?callback=receiveStories";
+
+  script.onerror=function(){
+    console.error("De verhalen konden niet worden opgehaald.");
+    STORIES=[];
+    createStars();
+    draw();
+  };
+
+  document.head.appendChild(script);
+}
+
+/* Google Apps Script stuurt de verhalen naar deze functie. */
+window.receiveStories=function(data){
+  if(!Array.isArray(data)){
+    console.error("Ongeldig antwoord ontvangen uit Google Sheets.");
+    STORIES=[];
+  }else{
+    STORIES=data.filter(item=>
+      item &&
+      typeof item.quote==="string" &&
+      item.quote.trim().length>0
+    );
+  }
+
+  createStars();
+  draw();
+};
+
+/* Start de sterrenhemel en laad daarna de verhalen. */
 createStars();
 window.addEventListener("resize",resize);
 resize();
 startAnimation();
+loadStories();
+
 </script>
 </body>
 </html>
